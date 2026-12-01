@@ -9,6 +9,8 @@ Aplikasi kamera native (SwiftUI + AVFoundation), tanpa web view.
 - **Zero shutter lag** + responsive capture (iOS 17+)
 - Lensa **0.5× · 1× · 2× · 3×**, pinch zoom halus hingga 25×
 - **PRO**: EV, ISO, shutter, white balance (Kelvin), fokus manual dengan dial haptik
+- **Apple ProRAW** (DNG, hingga 48MP) di mode PRO
+- Layar tidak auto-lock saat kamera terbuka
 - **Video** 4K/1080p, 30/60 fps, HEVC, stabilisasi sinematik, senter
 - Tap fokus, tahan untuk **kunci AE/AF**, geser vertikal untuk eksposur
 - Geser kiri/kanan di preview untuk ganti mode

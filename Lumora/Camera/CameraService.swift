@@ -22,6 +22,7 @@ final class CameraService: NSObject, ObservableObject {
     @Published private(set) var lowLight = false
     @Published private(set) var macroActive = false
     @Published private(set) var supports48MP = false
+    @Published private(set) var supportsProRAW = false
     @Published private(set) var hasFlash = true
     @Published private(set) var proRanges = ProRanges()
     @Published private(set) var readout = LiveReadout()
@@ -168,7 +169,11 @@ final class CameraService: NSObject, ObservableObject {
         stdDims = dims.filter { px($0) <= 13_000_000 }.max(by: { px($0) < px($1) }) ?? best
         photoOutput.maxPhotoDimensions = best
         let has48 = px(best) > 40_000_000
-        DispatchQueue.main.async { self.supports48MP = has48 }
+        if photoOutput.isAppleProRAWSupported, !photoOutput.isAppleProRAWEnabled {
+            photoOutput.isAppleProRAWEnabled = true
+        }
+        let raw = photoOutput.isAppleProRAWSupported && photoOutput.isAppleProRAWEnabled
+        DispatchQueue.main.async { self.supports48MP = has48; self.supportsProRAW = raw }
     }
 
     private func applyDeviceDefaults() {
@@ -579,10 +584,16 @@ final class CameraService: NSObject, ObservableObject {
         let want48 = settings.maxResolution
         let heif = settings.heif
         let mirror = settings.mirrorFront
+        let wantRAW = settings.proRAW && mode == .pro && supportsProRAW
         sessionQueue.async {
             let out = self.photoOutput
             var s: AVCapturePhotoSettings
-            if heif, out.availablePhotoCodecTypes.contains(.hevc) {
+            let rawType = out.availableRawPhotoPixelFormatTypes.first(where: { AVCapturePhotoOutput.isAppleProRAWPixelFormat($0) })
+            if wantRAW, out.isAppleProRAWEnabled, let rawType {
+                let processed: [String: Any] = out.availablePhotoCodecTypes.contains(.hevc)
+                    ? [AVVideoCodecKey: AVVideoCodecType.hevc] : [AVVideoCodecKey: AVVideoCodecType.jpeg]
+                s = AVCapturePhotoSettings(rawPixelFormatType: rawType, processedFormat: processed)
+            } else if heif, out.availablePhotoCodecTypes.contains(.hevc) {
                 s = AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.hevc])
             } else {
                 s = AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.jpeg])

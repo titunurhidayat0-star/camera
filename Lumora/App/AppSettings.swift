@@ -18,13 +18,14 @@ final class AppSettings: ObservableObject {
     @Published var haptics: Bool { didSet { d.set(haptics, forKey: "haptics") } }
     @Published var mirrorFront: Bool { didSet { d.set(mirrorFront, forKey: "mirrorFront") } }
     @Published var volumeShutter: Bool { didSet { d.set(volumeShutter, forKey: "volumeShutter") } }
+    @Published var proRAW: Bool { didSet { d.set(proRAW, forKey: "proRAW") } }
 
     private init() {
         d.register(defaults: [
             "smartAuto": true, "autoMacro": true, "maxResolution": true, "heif": true,
             "video4K": true, "video60": false, "stabilization": true,
             "showGrid": false, "showLevel": true, "haptics": true,
-            "mirrorFront": true, "volumeShutter": true
+            "mirrorFront": true, "volumeShutter": true, "proRAW": false
         ])
         smartAuto = d.bool(forKey: "smartAuto")
         autoMacro = d.bool(forKey: "autoMacro")
@@ -38,5 +39,6 @@ final class AppSettings: ObservableObject {
         haptics = d.bool(forKey: "haptics")
         mirrorFront = d.bool(forKey: "mirrorFront")
         volumeShutter = d.bool(forKey: "volumeShutter")
+        proRAW = d.bool(forKey: "proRAW")
     }
 }

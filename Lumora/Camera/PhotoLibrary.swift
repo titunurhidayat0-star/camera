@@ -54,6 +54,7 @@ final class PhotoProcessor: NSObject, AVCapturePhotoCaptureDelegate {
     private let completion: (UIImage?) -> Void
     private let finished: () -> Void
     private var data: Data?
+    private var rawData: Data?
 
     init(willCapture: @escaping () -> Void,
          completion: @escaping (UIImage?) -> Void,
@@ -68,18 +69,20 @@ final class PhotoProcessor: NSObject, AVCapturePhotoCaptureDelegate {
     }
 
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
-        if error == nil { data = photo.fileDataRepresentation() }
+        guard error == nil else { return }
+        if photo.isRawPhoto { rawData = photo.fileDataRepresentation() } else { data = photo.fileDataRepresentation() }
     }
 
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: Error?) {
-        guard let data else {
+        guard let primary = rawData ?? data else {
             DispatchQueue.main.async { self.completion(nil) }
             finished()
             return
         }
-        let thumb = PhotoLibrary.thumbnail(from: data)
+        let thumb = PhotoLibrary.thumbnail(from: data ?? primary)
         DispatchQueue.main.async { self.completion(thumb) }
-        PhotoLibrary.savePhoto(data) { _ in }
+        // ProRAW is stored as the DNG original (Photos shows the RAW badge).
+        PhotoLibrary.savePhoto(primary) { _ in }
         finished()
     }
 }

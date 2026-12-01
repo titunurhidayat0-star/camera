@@ -59,13 +59,18 @@ struct CameraScreen: View {
         }
         .onAppear {
             Haptics.prepare()
+            UIApplication.shared.isIdleTimerDisabled = true
             camera.start()
             motion.start()
         }
         .onChange(of: scenePhase) { phase in
             switch phase {
-            case .active: camera.start(); motion.start()
-            case .background: camera.stop(); motion.stop(); cancelCountdown()
+            case .active:
+                UIApplication.shared.isIdleTimerDisabled = true
+                camera.start(); motion.start()
+            case .background:
+                UIApplication.shared.isIdleTimerDisabled = false
+                camera.stop(); motion.stop(); cancelCountdown()
             default: break
             }
         }
@@ -152,6 +157,23 @@ struct CameraScreen: View {
             centerBadge
             Spacer(minLength: 0)
 
+            if camera.mode == .pro, camera.supportsProRAW {
+                Button {
+                    Haptics.tap()
+                    settings.proRAW.toggle()
+                    camera.showToast(settings.proRAW ? "Apple ProRAW aktif (DNG)" : "ProRAW mati")
+                } label: {
+                    Text("RAW")
+                        .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                        .foregroundStyle(settings.proRAW ? .black : .white)
+                        .padding(.horizontal, 9)
+                        .frame(height: 28)
+                        .background(Capsule().fill(settings.proRAW ? Theme.accent : Color.white.opacity(0.1)))
+                        .rotationEffect(.degrees(motion.iconRotation))
+                }
+                .buttonStyle(PressScale())
+                .transition(.scale.combined(with: .opacity))
+            }
             if camera.mode != .video, camera.supports48MP {
                 Button {
                     Haptics.tap()

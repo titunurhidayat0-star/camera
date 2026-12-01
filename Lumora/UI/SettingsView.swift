@@ -22,6 +22,7 @@ struct SettingsView: View {
                         .disabled(!supports48MP)
                     row("photo", "Format HEIF (hemat ruang)", $s.heif)
                     row("person.crop.square", "Mirror kamera depan", $s.mirrorFront)
+                    row("r.square", "Apple ProRAW di mode PRO", $s.proRAW)
                 }
 
                 Section("Video") {
