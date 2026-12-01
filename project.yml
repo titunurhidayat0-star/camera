@@ -1,0 +1,42 @@
+name: Lumora
+options:
+  bundleIdPrefix: app.lumora
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+targets:
+  Lumora:
+    type: application
+    platform: iOS
+    sources:
+      - path: Lumora
+    settings:
+      base:
+        PRODUCT_NAME: Lumora
+        PRODUCT_BUNDLE_IDENTIFIER: app.lumora.camera
+        INFOPLIST_FILE: Lumora/Support/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_COMPILATION_MODE: wholemodule
+        SWIFT_OPTIMIZATION_LEVEL: "-O"
+        DEBUG_INFORMATION_FORMAT: dwarf
+schemes:
+  Lumora:
+    build:
+      targets:
+        Lumora: all
+    run:
+      config: Release
+    archive:
+      config: Release
